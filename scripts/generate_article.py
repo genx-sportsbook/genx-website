@@ -24,7 +24,7 @@ if not GEMINI_API_KEY:
 
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-3.8-flash:generateContent?key=" + GEMINI_API_KEY
+    "gemini-flash-latest:generateContent?key=" + GEMINI_API_KEY
 )
 
 TODAY = date.today()
