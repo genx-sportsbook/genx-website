@@ -24,7 +24,7 @@ if not GEMINI_API_KEY:
 
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-2.5-flash-lite:generateContent?key=" + GEMINI_API_KEY
+    "gemini-3.5-flash-lite:generateContent?key=" + GEMINI_API_KEY
 )
 
 TODAY = date.today()
@@ -106,7 +106,6 @@ def call_gemini(system: str, user: str) -> dict:
             "temperature": 0.85,
             "maxOutputTokens": 8192,
             "responseMimeType": "application/json",
-            "thinkingConfig": {"thinkingBudget": 0},
         },
     }).encode("utf-8")
 
