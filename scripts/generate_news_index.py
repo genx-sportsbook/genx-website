@@ -13,14 +13,6 @@ from datetime import date, datetime
 TODAY = date.today()
 DATE_STR = TODAY.strftime("%-d %B %Y")
 
-CATEGORY_COLORS = {
-    "Market Analysis":    "var(--neon-purple)",
-    "Sports Intelligence":"var(--neon-pink)",
-    "Platform Update":    "var(--neon-green)",
-    "Market Intelligence":"var(--neon-cyan)",
-    "Industry Insight":   "var(--neon-yellow)",
-}
-
 
 def parse_date(date_str: str) -> datetime:
     """Parse article date string, trying both %-d and %d formats."""
@@ -81,9 +73,8 @@ def extract_article_meta(filepath: str, filename: str) -> dict | None:
 
 
 def build_article_card(article: dict) -> str:
-    color = CATEGORY_COLORS.get(article["category"], "var(--neon-cyan)")
     return (
-        f'    <article class="blog-card" style="--card-color: {color}">\n'
+        '    <article class="blog-card">\n'
         f'      <div class="blog-category">{article["category"]}</div>\n'
         f'      <div class="blog-date">{article["date_str"]}</div>\n'
         f'      <h3 class="blog-title">{article["title"]}</h3>\n'
@@ -107,9 +98,7 @@ def build_news_html(articles: list) -> str:
     else:
         grid_html = (
             '  <div class="no-articles">\n'
-            '    <p style="font-family:\'Share Tech Mono\',monospace;color:rgba(255,255,255,0.35);'
-            'letter-spacing:0.15em;text-align:center;padding:4rem 0;">'
-            '// No articles published yet. Check back soon. //</p>\n'
+            "    <p>No articles published yet. Check back soon.</p>"
             '  </div>'
         )
 
@@ -119,88 +108,35 @@ def build_news_html(articles: list) -> str:
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Latest Articles | Genx-Sportsbook</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {{
-    --neon-pink:#ff006e;--neon-cyan:#00f5ff;--neon-yellow:#ffe600;
-    --neon-green:#39ff14;--neon-purple:#bf00ff;--neon-orange:#ff6600;
-    --dark-bg:#050510;--grid-color:rgba(0,245,255,0.06);
-  }}
-  *{{margin:0;padding:0;box-sizing:border-box;}}
-  body{{background:var(--dark-bg);color:#fff;font-family:'Rajdhani',sans-serif;overflow-x:hidden;}}
-  .grid-bg{{position:fixed;inset:0;background-image:linear-gradient(var(--grid-color) 1px,transparent 1px),linear-gradient(90deg,var(--grid-color) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;}}
-  .scanlines{{position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.12) 2px,rgba(0,0,0,0.12) 4px);pointer-events:none;z-index:1;}}
-  .content{{position:relative;z-index:2;}}
-  header{{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 3rem;border-bottom:1px solid rgba(0,245,255,0.2);background:rgba(5,5,16,0.9);backdrop-filter:blur(10px);position:sticky;top:0;z-index:100;}}
-  .logo{{font-family:'Black Ops One',cursive;font-size:1.5rem;color:var(--neon-cyan);text-decoration:none;letter-spacing:0.05em;}}
-  nav{{display:flex;gap:2rem;align-items:center;}}
-  nav a{{font-family:'Orbitron',monospace;font-size:0.72rem;font-weight:700;letter-spacing:0.12em;color:rgba(255,255,255,0.55);text-decoration:none;text-transform:uppercase;transition:color 0.2s;}}
-  nav a:hover{{color:#fff;}}
-  nav a.active{{color:var(--neon-cyan);}}
-  nav a.active{{color:var(--neon-cyan);text-shadow:0 0 8px var(--neon-cyan);}}
-  .cta-btn{{font-family:'Orbitron',monospace;font-weight:700;font-size:0.75rem;letter-spacing:0.15em;padding:0.6rem 1.4rem;background:transparent;border:2px solid var(--neon-pink);color:var(--neon-pink);cursor:pointer;text-transform:uppercase;text-decoration:none;transition:all 0.2s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}}
-  .cta-btn:hover{{background:var(--neon-pink);color:var(--dark-bg);box-shadow:0 0 20px var(--neon-pink);}}
-  .page-hero{{padding:4rem 3rem 3rem;border-bottom:1px solid rgba(0,245,255,0.08);}}
-  .section-tag{{font-family:'Share Tech Mono',monospace;font-size:0.75rem;letter-spacing:0.35em;color:var(--neon-pink);text-shadow:0 0 8px var(--neon-pink);text-transform:uppercase;margin-bottom:0.75rem;display:block;}}
-  .page-title{{font-family:'Black Ops One',cursive;font-size:clamp(2.5rem,6vw,4.5rem);line-height:1;color:var(--neon-cyan);text-shadow:0 0 30px rgba(0,245,255,0.4);margin-bottom:1rem;}}
-  .article-count{{font-family:'Share Tech Mono',monospace;font-size:0.8rem;letter-spacing:0.2em;color:rgba(255,255,255,0.35);text-transform:uppercase;}}
-  .news-section{{padding:3rem 3rem 5rem;}}
-  .blog-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5px;background:rgba(0,245,255,0.06);border:1px solid rgba(0,245,255,0.08);}}
-  .blog-card{{background:var(--dark-bg);padding:2rem;position:relative;overflow:hidden;transition:background 0.2s;display:flex;flex-direction:column;}}
-  .blog-card::before{{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--card-color,var(--neon-cyan));box-shadow:0 0 10px var(--card-color,var(--neon-cyan));pointer-events:none;}}
-  .blog-card:hover{{background:rgba(0,245,255,0.02);}}
-  .blog-category{{font-family:'Share Tech Mono',monospace;font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--card-color,var(--neon-cyan));text-shadow:0 0 6px var(--card-color,var(--neon-cyan));margin-bottom:0.75rem;}}
-  .blog-date{{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:rgba(255,255,255,0.3);letter-spacing:0.1em;margin-bottom:0.75rem;}}
-  .blog-title{{font-family:'Black Ops One',cursive;font-size:1.2rem;line-height:1.2;color:rgba(255,255,255,0.95);margin-bottom:1rem;}}
-  .blog-excerpt{{font-size:0.95rem;font-weight:300;line-height:1.65;color:rgba(255,255,255,0.55);flex:1;margin-bottom:1.5rem;}}
-  .blog-read-more{{font-family:'Share Tech Mono',monospace;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--card-color,var(--neon-cyan));text-decoration:none;display:inline-flex;align-items:center;gap:0.4rem;transition:gap 0.2s,text-shadow 0.2s;position:relative;z-index:1;}}
-  .blog-read-more::before{{content:'';position:absolute;inset:-999px;z-index:0;}}
-  .blog-read-more:hover{{gap:0.8rem;text-shadow:0 0 8px var(--card-color,var(--neon-cyan));}}
-  .blog-read-more::after{{content:'→';}}
-  footer{{padding:2rem 3rem;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}}
-  .footer-logo{{font-family:'Black Ops One',cursive;font-size:1.3rem;color:var(--neon-cyan)}}
-  .footer-copy{{font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:rgba(255,255,255,0.2);letter-spacing:0.1em;}}
-  .footer-links{{display:flex;gap:2rem;}}
-  .footer-links a{{font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:rgba(255,255,255,0.35);text-decoration:none;letter-spacing:0.1em;transition:color 0.2s;}}
-  .footer-links a:hover{{color:var(--neon-cyan);}}
-  .menu-btn{{display:none;background:none;border:1px solid rgba(0,245,255,0.3);color:var(--neon-cyan);font-size:1.2rem;width:36px;height:36px;cursor:pointer;line-height:1;flex-shrink:0;}}
-  @media(max-width:768px){{header{{padding:1rem 1.5rem;}}.menu-btn{{display:flex;align-items:center;justify-content:center;}}nav{{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:rgba(5,5,16,0.97);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,245,255,0.2);padding:0.5rem 0;gap:0;z-index:200;}}nav.open{{display:flex;}}nav a{{padding:0.85rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.04);width:100%;box-sizing:border-box;}}nav a:last-child{{border-bottom:none;}}.page-hero,.news-section{{padding-left:1.5rem;padding-right:1.5rem;}}.blog-grid{{grid-template-columns:1fr;}}footer{{flex-direction:column;align-items:center;text-align:center;}}.footer-links{{flex-wrap:wrap;justify-content:center;gap:1rem;}}}}
-</style>
+<link rel="icon" href="press.svg">
+<link rel="stylesheet" href="press.css">
 </head>
 <body>
-<div class="grid-bg"></div>
-<div class="scanlines"></div>
-<div class="content">
-
 <header>
-  <a href="index.html" class="logo">GENX-<span style="color:var(--neon-pink)">SPORTSBOOK</span></a>
-  <nav>
-    <a href="news.html" class="active">News</a>
-    <a href="https://odds.genx-sportsbook.com" target="_blank" rel="noopener">Live Odds</a>
-  </nav>
-  <button class="menu-btn" onclick="this.previousElementSibling.classList.toggle('open')" aria-label="Open menu">☰</button>
-</header>
-
-<div class="page-hero">
-  <span class="section-tag">// Insights //</span>
-  <h1 class="page-title">LATEST ARTICLES</h1>
-  <p class="article-count">// {count_label} published //</p>
-</div>
-
-<section class="news-section">
-{grid_html}
-</section>
-
-<footer>
-  <div class="footer-logo">GENX-<span style="color:var(--neon-pink)">SPORTSBOOK</span></div>
-  <div class="footer-links">
-    <a href="news.html">News</a>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="press.svg" width="45" height="36" alt="">Genx Sportsbook</a>
+    <nav>
+      <a href="index.html#latest">Latest</a>
+      <a href="news.html">Archive</a>
+      <a class="lucky" href="news.html?random" aria-label="Random article"><svg width="21" height="21" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="6" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="14" cy="14" r="1.5"/></svg><span>Surprise me</span></a>
+    </nav>
   </div>
-  <div class="footer-copy">© 2026 GENX-SPORTSBOOK INC. ALL RIGHTS RESERVED</div>
-</footer>
-
-</div>
+</header>
+<main>
+<section class="wrap archive">
+  <div class="label">{count_label}</div>
+  <h1>The archive<em>.</em></h1>
+  <p>Every take preserved for the inevitable public inquiry.</p>
+  {grid_html}
+</section>
+<script>
+  if (new URLSearchParams(location.search).has('random')) {{
+    const stories = document.querySelectorAll('.blog-read-more');
+    if (stories.length) location.replace(stories[Math.floor(Math.random() * stories.length)].href);
+  }}
+</script>
+</main>
+<footer class="wrap">© 2026 Genx-Sportsbook Inc. <a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
 """
