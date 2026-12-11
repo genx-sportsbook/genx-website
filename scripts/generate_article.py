@@ -53,14 +53,11 @@ TOPICS = [
 
 topic = TOPICS[TODAY.toordinal() % len(TOPICS)]
 
-SYSTEM_PROMPT = f"""You are the lead market analyst and senior writer for Genx-Sportsbook,
-a sports prediction market news and analysis site. You write sharp, engaging articles
-analyzing sports prediction markets — the trends, the edges, and the stories behind the odds.
-
-Your tone: confident, analytical, slightly irreverent. You use precise numbers when you have
-them and speculate clearly when you don't. You do not use clickbait but you are not afraid
-of a strong take. You write for an audience of sports-savvy readers who understand
-prediction markets.
+SYSTEM_PROMPT = f"""Write for Genx Sportsbook, a sports prediction market publication in development.
+Use a measured editorial voice and plain English. Explain how a particular event
+could affect prices and what would weaken that explanation. Distinguish observed
+facts from assumptions. Avoid hype, trading advice and claims of insider knowledge.
+Do not imply access to live data, proprietary models or interviews.
 
 Today's date: {DATE_STR}
 """
@@ -71,8 +68,9 @@ USER_PROMPT = f"""Write a sports prediction market article on this topic:
 
 Requirements:
 - 600–900 words of body copy (not counting HTML)
-- Lead with a strong hook — a surprising stat, a provocative question, or a counter-intuitive claim
-- Include at least one concrete data point or statistic (real or plausibly estimated — label estimates as such)
+- Open with the specific market question and explain why it matters
+- Never invent figures, sources or quotes. Use clearly labelled hypothetical examples
+  when data is unavailable. Return an empty stats array unless figures are supported.
 - 2–3 subheadings that break the piece into clear sections
 - A natural concluding paragraph that ties the analysis together and leaves the reader
   with a clear takeaway
@@ -80,9 +78,9 @@ Requirements:
 
 Return ONLY the following JSON object — no markdown fences, no extra text:
 {{
-  "title": "Article title (punchy, 8-14 words)",
+  "title": "Article title (specific and descriptive, 8-14 words)",
   "category": "One of: Market Analysis | Sports Intelligence | Platform Update | Market Intelligence | Industry Insight",
-  "deck": "2-3 sentence teaser/subheadline summarising the article's key insight (used as the article intro paragraph displayed prominently)",
+  "deck": "One or two sentences under 200 characters summarising the analysis (used as the article intro paragraph displayed prominently)",
   "excerpt": "1-2 sentence excerpt for the homepage card (max 180 chars)",
   "slug": "url-friendly-slug-no-spaces",
   "sections": [
@@ -103,7 +101,7 @@ def call_gemini(system: str, user: str) -> dict:
         "system_instruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": user}]}],
         "generationConfig": {
-            "temperature": 0.85,
+            "temperature": 0.4,
             "maxOutputTokens": 8192,
             "responseMimeType": "application/json",
         },
@@ -152,16 +150,6 @@ def build_html(data: dict) -> str:
     sections = data["sections"]
     stats = data.get("stats", [])
 
-    # Pick an accent colour per category
-    colour_map = {
-        "Market Analysis": "var(--neon-purple)",
-        "Sports Intelligence": "var(--neon-pink)",
-        "Platform Update": "var(--neon-green)",
-        "Market Intelligence": "var(--neon-cyan)",
-        "Industry Insight": "var(--neon-yellow)",
-    }
-    accent = colour_map.get(category, "var(--neon-cyan)")
-
     def render_section(s):
         heading_html = ""
         if s.get("heading"):
@@ -188,74 +176,28 @@ def build_html(data: dict) -> str:
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title} | Genx-Sportsbook</title>
-<link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {{
-    --neon-pink:#ff006e;--neon-cyan:#00f5ff;--neon-yellow:#ffe600;
-    --neon-green:#39ff14;--neon-purple:#bf00ff;--neon-orange:#ff6600;
-    --dark-bg:#050510;--grid-color:rgba(0,245,255,0.06);
-  }}
-  *{{margin:0;padding:0;box-sizing:border-box;}}
-  body{{background:var(--dark-bg);color:#fff;font-family:'Rajdhani',sans-serif;overflow-x:hidden;}}
-  .grid-bg{{position:fixed;inset:0;background-image:linear-gradient(var(--grid-color) 1px,transparent 1px),linear-gradient(90deg,var(--grid-color) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;}}
-  .scanlines{{position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.12) 2px,rgba(0,0,0,0.12) 4px);pointer-events:none;z-index:1;}}
-  .content{{position:relative;z-index:2;}}
-  header{{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 3rem;border-bottom:1px solid rgba(0,245,255,0.2);background:rgba(5,5,16,0.9);backdrop-filter:blur(10px);position:sticky;top:0;z-index:100;}}
-  .logo{{font-family:'Black Ops One',cursive;font-size:1.5rem;color:var(--neon-cyan);text-decoration:none;letter-spacing:0.05em;}}
-  .cta-btn{{font-family:'Orbitron',monospace;font-weight:700;font-size:0.75rem;letter-spacing:0.15em;padding:0.6rem 1.4rem;background:transparent;border:2px solid var(--neon-pink);color:var(--neon-pink);cursor:pointer;text-transform:uppercase;text-decoration:none;transition:all 0.2s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}}
-  .cta-btn:hover{{background:var(--neon-pink);color:var(--dark-bg);box-shadow:0 0 20px var(--neon-pink);}}
-  .article-hero{{padding:4rem 3rem 3rem;max-width:860px;margin:0 auto;}}
-  .article-meta{{display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap;}}
-  .article-category{{font-family:'Share Tech Mono',monospace;font-size:0.7rem;letter-spacing:0.25em;text-transform:uppercase;color:{accent};border:1px solid rgba(0,245,255,0.3);padding:0.25rem 0.75rem;}}
-  .article-date{{font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:rgba(255,255,255,0.35);letter-spacing:0.1em;}}
-  .article-read-time{{font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:rgba(255,255,255,0.25);letter-spacing:0.1em;}}
-  .article-title{{font-family:'Black Ops One',cursive;font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;color:{accent};text-shadow:0 0 20px rgba(0,245,255,0.4);margin-bottom:1.5rem;}}
-  .article-deck{{font-size:1.25rem;font-weight:300;line-height:1.65;color:rgba(255,255,255,0.7);border-left:3px solid {accent};padding-left:1.5rem;margin-bottom:3rem;}}
-  .article-body{{max-width:860px;margin:0 auto;padding:0 3rem 5rem;}}
-  .article-body p{{font-size:1.1rem;font-weight:400;line-height:1.8;color:rgba(255,255,255,0.75);margin-bottom:1.75rem;}}
-  .article-body h2{{font-family:'Black Ops One',cursive;font-size:1.6rem;color:var(--neon-purple);text-shadow:0 0 15px rgba(191,0,255,0.4);margin:3rem 0 1.25rem;letter-spacing:0.02em;}}
-  .stat-callout{{background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.15);border-left:4px solid {accent};padding:1.5rem 2rem;margin:2.5rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.5rem;}}
-  .stat-callout-item{{text-align:center;}}
-  .stat-callout-num{{font-family:'Orbitron',monospace;font-weight:900;font-size:1.8rem;color:{accent};text-shadow:0 0 10px {accent};display:block;}}
-  .stat-callout-label{{font-family:'Share Tech Mono',monospace;font-size:0.7rem;letter-spacing:0.15em;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:0.3rem;display:block;}}
-  .back-link{{font-family:'Share Tech Mono',monospace;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.4);text-decoration:none;display:inline-flex;align-items:center;gap:0.4rem;margin-bottom:2rem;transition:color 0.2s;}}
-  .back-link::before{{content:'←';}}
-  .back-link:hover{{color:var(--neon-cyan);}}
-  .article-author{{display:flex;align-items:center;gap:1rem;padding:2rem 0;border-top:1px solid rgba(255,255,255,0.06);margin-top:3rem;}}
-  .author-avatar{{width:48px;height:48px;border-radius:50%;background:rgba(0,245,255,0.1);border:1px solid rgba(0,245,255,0.3);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:1rem;color:var(--neon-cyan);flex-shrink:0;}}
-  .author-name{{font-family:'Share Tech Mono',monospace;font-size:0.85rem;color:rgba(255,255,255,0.8);}}
-  .author-role{{font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:rgba(255,255,255,0.3);margin-top:0.25rem;}}
-  footer{{padding:2rem 3rem;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}}
-  .footer-logo{{font-family:'Black Ops One',cursive;font-size:1.3rem;color:var(--neon-cyan)}}
-  .footer-copy{{font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:rgba(255,255,255,0.2);letter-spacing:0.1em;}}
-  .menu-btn{{display:none;background:none;border:1px solid rgba(0,245,255,0.3);color:var(--neon-cyan);font-size:1.2rem;width:36px;height:36px;cursor:pointer;line-height:1;flex-shrink:0;}}
-  nav.article-nav{{display:flex;gap:2rem;align-items:center;}}
-  nav.article-nav a{{font-family:'Orbitron',monospace;font-size:0.72rem;font-weight:700;letter-spacing:0.12em;color:rgba(255,255,255,0.55);text-decoration:none;text-transform:uppercase;transition:color 0.2s;}}
-  nav.article-nav a:hover{{color:#fff;}}
-  @media(max-width:768px){{header{{padding:1rem 1.5rem;}}.menu-btn{{display:flex;align-items:center;justify-content:center;}}nav.article-nav{{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:rgba(5,5,16,0.97);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,245,255,0.2);padding:0.5rem 0;gap:0;z-index:200;}}nav.article-nav.open{{display:flex;}}nav.article-nav a{{padding:0.85rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.04);width:100%;box-sizing:border-box;font-family:'Orbitron',monospace;font-size:0.72rem;font-weight:700;letter-spacing:0.12em;color:rgba(255,255,255,0.55);text-decoration:none;text-transform:uppercase;}}nav.article-nav a:last-child{{border-bottom:none;}}.article-hero,.article-body{{padding-left:1.5rem;padding-right:1.5rem;}}}}
-</style>
+<link rel="icon" href="../press.svg">
+<link rel="stylesheet" href="../press.css">
 </head>
 <body>
-<div class="grid-bg"></div>
-<div class="scanlines"></div>
-<div class="content">
-
 <header>
-  <a href="../index.html" class="logo">GENX-<span style="color:var(--neon-pink)">SPORTSBOOK</span></a>
-  <nav class="article-nav">
-    <a href="../news.html" style="font-family:'Orbitron',monospace;font-size:0.72rem;font-weight:700;letter-spacing:0.12em;color:rgba(255,255,255,0.55);text-decoration:none;text-transform:uppercase;">News</a>
-    <a href="https://odds.genx-sportsbook.com" target="_blank" rel="noopener" style="font-family:'Orbitron',monospace;font-size:0.72rem;font-weight:700;letter-spacing:0.12em;color:rgba(255,255,255,0.55);text-decoration:none;text-transform:uppercase;">Live Odds</a>
-  </nav>
-  <button class="menu-btn" onclick="this.previousElementSibling.classList.toggle('open')" aria-label="Open menu">☰</button>
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../press.svg" width="45" height="36" alt="">Genx Sportsbook</a>
+    <nav>
+      <a href="../index.html#latest">Latest</a>
+      <a href="../news.html">Archive</a>
+      <span class="status">In development</span>
+    </nav>
+  </div>
 </header>
-
+<main class="story wrap">
+<article>
 <div class="article-hero">
-  <a href="../news.html" class="back-link">All Articles</a>
+  <a href="../news.html" class="back-link">← All Articles</a>
   <div class="article-meta">
     <span class="article-category">{category}</span>
     <span class="article-date">{DATE_STR}</span>
-    <span class="article-read-time">// AI Generated</span>
+    <span class="article-read-time">AI generated</span>
   </div>
   <h1 class="article-title">{title}</h1>
   <p class="article-deck">{deck}</p>
@@ -271,18 +213,15 @@ def build_html(data: dict) -> str:
   <div class="author-avatar">GX</div>
   <div>
     <div class="author-name">Genx Research Desk</div>
-    <div class="author-role">// AI-Assisted Market Intelligence • {DATE_STR}</div>
+    <div class="author-role">AI-Assisted Market Intelligence • {DATE_STR}</div>
   </div>
 </div>
 
 </div>
-
-<footer>
-  <div class="footer-logo">GENX-<span style="color:var(--neon-pink)">SPORTSBOOK</span></div>
-  <div class="footer-copy">© 2026 GENX-SPORTSBOOK INC. ALL RIGHTS RESERVED</div>
-</footer>
-
-</div>
+</article>
+<a class="back-link" href="../news.html">Browse the archive →</a>
+</main>
+<footer class="wrap">© 2026 Genx-Sportsbook Inc. <a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
 """

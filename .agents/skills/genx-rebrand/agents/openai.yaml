@@ -1,0 +1,4 @@
+interface:
+  display_name: "Genx Rebrand"
+  short_description: "Refresh Genx design, editorial tone and article templates"
+  default_prompt: "Use $genx-rebrand to refresh Genx Sportsbook across the homepage, archive, articles and publishing templates."

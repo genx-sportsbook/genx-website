@@ -15,7 +15,7 @@ body { margin: 0; color: var(--ink); background: var(--paper); font: 16px Arial,
 a { color: inherit; text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 header { border-bottom: 2px solid; }
-header .wrap, nav, .brand, .lucky, .button, .heading, footer, aside, aside span {
+header .wrap, nav, .brand, .button, .heading, footer, aside, aside span {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -23,9 +23,8 @@ header .wrap, nav, .brand, .lucky, .button, .heading, footer, aside, aside span 
 header .wrap { height: 84px; }
 .brand { gap: 10px; font: 28px var(--display); text-transform: uppercase; }
 nav { gap: 32px; font-weight: bold; }
-.lucky { gap: 10px; padding: 11px 18px; border: 1.5px solid; border-radius: 30px; }
-.lucky svg { transform: rotate(15deg); }
-.lucky:hover, .button:hover { background: var(--orange); color: black; text-decoration: none; }
+.status { font: bold 13px monospace; text-transform: uppercase; }
+.random { font-weight: bold; }
 .hero {
   display: grid;
   grid-template-columns: 52% 48%;
@@ -38,7 +37,7 @@ nav { gap: 32px; font-weight: bold; }
   text-transform: uppercase;
   letter-spacing: .04em;
 }
-.label::before {
+.status::before, .label::before {
   content: '';
   display: inline-block;
   width: 10px;
@@ -94,8 +93,9 @@ footer { padding: 28px 0; border-top: 2px solid; font-size: 12px; }
   .brand { font-size: 20px; gap: 5px; }
   .brand img { width: 30px; }
   nav { font-size: 14px; gap: 14px; }
-  .lucky { padding: 6px; }
-  .lucky span, nav > a:first-child { display: none; }
+  .status { font-size: 10px; }
+  .status::before { width: 7px; height: 7px; margin-right: 4px; }
+  nav > a:first-child { display: none; }
   .hero, .blog-grid { display: block; }
   .hero > div { padding: 36px 0 16px; }
   .hero img { display: block; width: min(90%, 400px); margin: auto; }
@@ -106,14 +106,92 @@ footer { padding: 28px 0; border-top: 2px solid; font-size: 12px; }
   aside { font-size: 15px; }
   aside strong { padding: 12px; }
 }
-@media (max-width: 1420px) {
+@media (max-width: 970px) {
   aside { padding-right: 5vw; }
   aside span:last-child { display: none; }
 }
-@media (max-width: 1040px) {
+@media (max-width: 680px) {
   aside { justify-content: flex-start; padding-right: 2vw; }
   aside span:nth-child(3) { display: none; }
 }
-@media (max-width: 560px) {
-  aside span { white-space: normal; }
+@media (max-width: 370px) {
+  h2 { font-size: 8.5vw; }
+  .heading a { font-size: 12px; }
+  .brand { font-size: 17px; }
+  .brand img { display: none; }
+  nav { gap: 7px; }
+}
+
+/* Article pages */
+.story {
+  max-width: 960px;
+  padding: 36px 0 64px;
+  overflow-wrap: anywhere;
+}
+.back-link { font-weight: bold; }
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  margin: 44px 0 24px;
+  font: bold 13px 'Courier New', monospace;
+  text-transform: uppercase;
+}
+.article-category { background: var(--orange); padding: 6px 10px; }
+.article-read-time { color: #615e57; }
+.article-title {
+  font-size: clamp(38px, 6vw, 78px);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.article-deck {
+  max-width: 38em;
+  font-size: clamp(19px, 2vw, 25px);
+  line-height: 1.45;
+  color: #404038;
+  margin: 24px 0 36px;
+}
+.article-body {
+  max-width: 700px;
+  margin: auto;
+  font: clamp(18px, 1.6vw, 21px)/1.65 Georgia, serif;
+}
+.article-body h2 {
+  font: bold clamp(25px, 3vw, 34px)/1.15 Arial, sans-serif;
+  margin-top: 1.5em;
+  text-transform: none;
+}
+.stat-callout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 22px;
+  padding: 24px;
+  margin-bottom: 34px;
+  color: var(--paper);
+  background: var(--ink);
+}
+.stat-callout-num {
+  display: block;
+  color: #ff7145;
+  font: clamp(32px, 3vw, 44px)/1.2 var(--display);
+  margin-bottom: 8px;
+}
+.stat-callout-label { display: block; font: 16px/1.4 Arial, sans-serif; }
+.warning-box { border-left: 4px solid var(--orange); padding-left: 18px; }
+.warning-label { font: bold 18px Arial, sans-serif; }
+.article-author {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 24px 0;
+  margin: 42px 0;
+  border-block: 2px solid;
+  font: bold 18px Arial, sans-serif;
+}
+.author-avatar { background: var(--orange); padding: 10px; font: 24px var(--display); }
+.author-role { margin-top: 5px; font: 14px/1.4 Arial, sans-serif; }
+@media (max-width: 760px) {
+  .story { padding: 24px 0 40px; }
+  .article-meta { margin: 26px 0 16px; gap: 10px; font-size: 12px; }
 }

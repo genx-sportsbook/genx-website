@@ -118,7 +118,7 @@ def build_news_html(articles: list) -> str:
     <nav>
       <a href="index.html#latest">Latest</a>
       <a href="news.html">Archive</a>
-      <a class="lucky" href="news.html?random" aria-label="Random article"><svg width="21" height="21" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="6" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="14" cy="14" r="1.5"/></svg><span>Surprise me</span></a>
+      <span class="status">In development</span>
     </nav>
   </div>
 </header>
@@ -126,7 +126,8 @@ def build_news_html(articles: list) -> str:
 <section class="wrap archive">
   <div class="label">{count_label}</div>
   <h1>The archive<em>.</em></h1>
-  <p>Every take preserved for the inevitable public inquiry.</p>
+  <p>Browse our analysis of sports prediction markets, listed by publication date.</p>
+  <a class="random" href="news.html?random">Open a random article ↗</a>
   {grid_html}
 </section>
 <script>
