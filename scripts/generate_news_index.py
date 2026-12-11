@@ -55,6 +55,9 @@ def extract_article_meta(filepath: str, filename: str) -> dict | None:
     date_str = m.group(1).strip() if m else ""
     parsed_date = parse_date(date_str) if date_str else datetime.min
 
+    m = re.search(r'<div class="author-name">([^<]+)</div>', content)
+    author = m.group(1).strip() if m else ""
+
     # Excerpt / deck
     m = re.search(r'<p class="article-deck">(.*?)</p>', content, re.DOTALL)
     excerpt = strip_tags(m.group(1)) if m else ""
@@ -64,6 +67,7 @@ def extract_article_meta(filepath: str, filename: str) -> dict | None:
 
     return {
         "filename": filename,
+        "author": author,
         "title": title,
         "category": category,
         "date_str": date_str,
@@ -73,11 +77,13 @@ def extract_article_meta(filepath: str, filename: str) -> dict | None:
 
 
 def build_article_card(article: dict) -> str:
+    byline = f'      <div class="byline">By {article["author"]}</div>\n' if article["author"] else ""
     return (
         '    <article class="blog-card">\n'
         f'      <div class="blog-category">{article["category"]}</div>\n'
         f'      <div class="blog-date">{article["date_str"]}</div>\n'
         f'      <h3 class="blog-title">{article["title"]}</h3>\n'
+        f'{byline}'
         f'      <p class="blog-excerpt">{article["excerpt"]}</p>\n'
         f'      <a href="articles/{article["filename"]}" class="blog-read-more">Read more</a>\n'
         f'    </article>'

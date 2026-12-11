@@ -143,7 +143,13 @@ def call_gemini(system: str, user: str) -> dict:
     return json.loads(text)
 
 
+def article_author(published: date) -> tuple[str, str]:
+    # Rotate by publication day so rebuilding a page keeps its byline.
+    return (("Marty Gingale", "MG"), ("Viggy Smalls", "VS"))[published.toordinal() % 2]
+
+
 def build_html(data: dict) -> str:
+    author, initials = article_author(TODAY)
     title = data["title"]
     category = data["category"]
     deck = data["deck"]
@@ -196,6 +202,7 @@ def build_html(data: dict) -> str:
   <a href="../news.html" class="back-link">← All Articles</a>
   <div class="article-meta">
     <span class="article-category">{category}</span>
+    <span class="byline">By {author}</span>
     <span class="article-date">{DATE_STR}</span>
     <span class="article-read-time">AI generated</span>
   </div>
@@ -210,10 +217,10 @@ def build_html(data: dict) -> str:
 {body_html}
 
 <div class="article-author">
-  <div class="author-avatar">GX</div>
+  <div class="author-avatar">{initials}</div>
   <div>
-    <div class="author-name">Genx Research Desk</div>
-    <div class="author-role">AI-Assisted Market Intelligence • {DATE_STR}</div>
+    <div class="author-name">{author}</div>
+    <div class="author-role">{DATE_STR}</div>
   </div>
 </div>
 
