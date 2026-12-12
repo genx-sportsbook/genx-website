@@ -204,7 +204,6 @@ def build_html(data: dict) -> str:
     <span class="article-category">{category}</span>
     <span class="byline">By {author}</span>
     <span class="article-date">{DATE_STR}</span>
-    <span class="article-read-time">AI generated</span>
   </div>
   <h1 class="article-title">{title}</h1>
   <p class="article-deck">{deck}</p>
