@@ -10,6 +10,11 @@ import os
 import re
 from datetime import date, datetime
 
+if __package__:
+    from .cover import cover_art
+else:
+    from cover import cover_art
+
 TODAY = date.today()
 DATE_STR = TODAY.strftime("%-d %B %Y")
 
@@ -76,16 +81,21 @@ def extract_article_meta(filepath: str, filename: str) -> dict | None:
     }
 
 
-def build_article_card(article: dict) -> str:
+def build_article_card(article: dict, *, featured: bool = False) -> str:
+    heading = "h1" if featured else "h3"
+    classes = "blog-card cover" if featured else "blog-card"
+    label = "Read the story" if featured else "Read more"
+    image = f'      <img src="{cover_art(article["title"])}" alt="">\n' if featured else ""
     byline = f'      <div class="byline">By {article["author"]}</div>\n' if article["author"] else ""
     return (
-        '    <article class="blog-card">\n'
+        f'    <article class="{classes}">\n'
+        f'{image}'
         f'      <div class="blog-category">{article["category"]}</div>\n'
         f'      <div class="blog-date">{article["date_str"]}</div>\n'
-        f'      <h3 class="blog-title">{article["title"]}</h3>\n'
+        f'      <{heading} class="blog-title">{article["title"]}</{heading}>\n'
         f'{byline}'
         f'      <p class="blog-excerpt">{article["excerpt"]}</p>\n'
-        f'      <a href="articles/{article["filename"]}" class="blog-read-more">Read more</a>\n'
+        f'      <a href="articles/{article["filename"]}" class="blog-read-more">{label}</a>\n'
         f'    </article>'
     )
 
@@ -130,13 +140,27 @@ def build_news_html(articles: list) -> str:
 </header>
 <main>
 <section class="wrap archive">
-  <div class="label">{count_label}</div>
-  <h1>The archive<em>.</em></h1>
-  <p>Browse our analysis of sports prediction markets, listed by publication date.</p>
+  <h1>Archive<em>.</em></h1>
+  <div class="filters">
+    <input type="search" aria-label="Search articles" placeholder="Search by sport, topic or author" hidden>
+    <output>{count_label}</output>
   <a class="random" href="news.html?random">Open a random article ↗</a>
+  </div>
   {grid_html}
 </section>
 <script>
+  const search = document.querySelector('input[type="search"]');
+  const cards = document.querySelectorAll('.blog-card');
+  search.hidden = false;
+  search.addEventListener('input', () => {{
+    const query = search.value.trim().toLowerCase();
+    let matches = 0;
+    for (const card of cards) {{
+      card.hidden = !card.textContent.toLowerCase().includes(query);
+      if (!card.hidden) matches++;
+    }}
+    document.querySelector('output').textContent = matches + (matches === 1 ? ' article' : ' articles');
+  }});
   if (new URLSearchParams(location.search).has('random')) {{
     const stories = document.querySelectorAll('.blog-read-more');
     if (stories.length) location.replace(stories[Math.floor(Math.random() * stories.length)].href);
@@ -156,8 +180,18 @@ def replace_section(content: str, tag: str, new_html: str) -> str:
 
 
 def build_homepage_cards_html(articles: list) -> str:
-    """Build cards for the latest 3 articles for index.html."""
-    return "\n\n".join(build_article_card(a) for a in articles[:3])
+    """Feature the newest article and show the next two below it."""
+    if not articles:
+        return "<p>No articles published yet.</p>"
+    cover = build_article_card(articles[0], featured=True)
+    if len(articles) == 1:
+        return cover
+    cards = "\n".join(build_article_card(a) for a in articles[1:3])
+    return f"""{cover}
+    <div class="heading"><h2>More analysis</h2><a href="news.html">View archive ↗</a></div>
+    <div class="related">
+{cards}
+    </div>"""
 
 
 def main():
@@ -168,7 +202,7 @@ def main():
 
     articles = []
     if os.path.isdir(articles_dir):
-        for filename in os.listdir(articles_dir):
+        for filename in sorted(os.listdir(articles_dir)):
             if not filename.endswith(".html"):
                 continue
             filepath = os.path.join(articles_dir, filename)

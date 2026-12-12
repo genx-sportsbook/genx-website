@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560">
+  <defs>
+    <radialGradient id="ball" cx=".25" cy=".2" r=".8"><stop stop-color="#ffb955"/><stop offset=".65" stop-color="#ff5b20"/><stop offset="1" stop-color="#902407"/></radialGradient>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" opacity=".55"/></pattern>
+  </defs>
+  <rect width="600" height="560" fill="#34308b"/>
+  <g transform="rotate(30 300 280)" fill="none" stroke="#adaeff" stroke-width="7">
+    <circle cx="300" cy="620" r="390"/><path d="M150 800V430H450V800M-200 115H900"/>
+    <circle cx="300" cy="430" r="150"/>
+  </g>
+  <g transform="translate(300 263) rotate(-32)" stroke="#211714" stroke-width="11">
+    <circle cy="48" r="191" fill="#16132c" stroke="none"/>
+    <circle r="191" fill="url(#ball)"/>
+    <path fill="none" d="M-191 0H191M0-191V191M-130-140Q-12 0-130 140M130-140Q12 0 130 140"/>
+    <circle r="191" fill="url(#dots)"/>
+  </g>
+</svg>

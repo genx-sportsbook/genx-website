@@ -17,6 +17,11 @@ import urllib.request
 import urllib.error
 from datetime import date, datetime
 
+if __package__:
+    from .cover import cover_art
+else:
+    from cover import cover_art
+
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 if not GEMINI_API_KEY:
     print("ERROR: GEMINI_API_KEY environment variable not set", file=sys.stderr)
@@ -199,6 +204,7 @@ def build_html(data: dict) -> str:
 <main class="story wrap">
 <article>
 <div class="article-hero">
+  <img class="story-art" src="../{cover_art(title)}" alt="">
   <a href="../news.html" class="back-link">← All Articles</a>
   <div class="article-meta">
     <span class="article-category">{category}</span>

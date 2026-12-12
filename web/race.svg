@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560">
+  <defs>
+    <pattern id="flag" width="90" height="90" patternUnits="userSpaceOnUse"><path fill="#fff1da" d="M0 0h45v45H0zM45 45h45v45H45z"/></pattern>
+  </defs>
+  <rect width="600" height="560" fill="#ff5928"/>
+  <g transform="rotate(-32 300 280)">
+    <path fill="#161719" d="M-200 100H800V460H-200z"/>
+    <path fill="url(#flag)" d="M-200 100H800V460H-200z"/>
+    <path stroke="#161719" stroke-width="10" d="M-200 70H800M-200 490H800"/>
+  </g>
+</svg>

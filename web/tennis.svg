@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560">
+  <defs>
+    <radialGradient id="felt" cx=".32" cy=".2" r=".8">
+      <stop stop-color="#ffffcc"/><stop offset=".55" stop-color="#dfee53"/><stop offset=".88" stop-color="#99aa20"/><stop offset="1" stop-color="#667419"/>
+    </radialGradient>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#151516" opacity=".3"/></pattern>
+  </defs>
+  <rect width="600" height="560" fill="#15483f"/>
+  <g transform="rotate(-32 300 280)">
+    <path fill="#257566" d="M-100 10H700V570H-100z"/>
+    <path fill="none" stroke="#f9edca" stroke-width="9" d="M-200 10H800M-200 100H800M-200 490H800M100 100V490M100 295H800"/>
+    <path fill="#ff602e" d="M-200 345 364 174 328 431-200 455z"/>
+    <path stroke="#ff602e" stroke-width="6" d="M-120 313 249 198M-70 485 221 458"/>
+  </g>
+  <ellipse cx="401" cy="389" rx="146" ry="75" transform="rotate(-32 401 389)" fill="#081419" opacity=".8"/>
+  <circle cx="315" cy="233" r="146" fill="url(#felt)"/>
+  <path d="M172 257C242 282 345 164 303 88M316 379C294 268 430 197 461 222" stroke="#fffce1" stroke-width="12" fill="none"/>
+  <rect width="600" height="560" fill="url(#dots)"/>
+</svg>
