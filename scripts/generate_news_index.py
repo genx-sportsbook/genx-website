@@ -134,7 +134,7 @@ def build_news_html(articles: list) -> str:
     <nav>
       <a href="index.html#latest">Latest</a>
       <a href="news.html">Archive</a>
-      <span class="status">In development</span>
+      <a class="live-odds" href="https://odds.genx-sportsbook.com/">Live Odds ↗</a>
     </nav>
   </div>
 </header>

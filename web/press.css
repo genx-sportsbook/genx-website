@@ -28,7 +28,7 @@ header .wrap, nav, .brand, footer {
 header .wrap { height: 84px; }
 .brand { gap: 10px; font: 28px var(--display); text-transform: uppercase; }
 nav { gap: 32px; font-weight: bold; }
-.status { font: bold 13px monospace; text-transform: uppercase; }
+.live-odds { color: var(--orange); white-space: nowrap; }
 .random { font-weight: bold; }
 
 .edition, .blog-category, .blog-date, footer, .filters output {
@@ -113,11 +113,10 @@ em, .blog-category, .blog-read-more::after { color: var(--orange); font-style: n
 .archive .blog-card:hover { background: var(--panel); }
 footer { padding: 28px 0; border-top: 1px solid var(--line); font-size: 12px; }
 @media (max-width: 850px) {
-  header .wrap { height: 68px; }
+  header .wrap { min-height: 68px; height: auto; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
   .brand { font-size: 19px; gap: 5px; }
   .brand img { width: 28px; }
   nav { font-size: 14px; gap: 12px; }
-  .status { font-size: 10px; }
   nav > a:first-child, .edition span { display: none; }
   .cover, .related, .about, .archive .blog-card:not([hidden]) { display: block; }
   .cover { padding: 0 20px 22px; }

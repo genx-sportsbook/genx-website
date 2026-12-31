@@ -58,7 +58,7 @@ TOPICS = [
 
 topic = TOPICS[TODAY.toordinal() % len(TOPICS)]
 
-SYSTEM_PROMPT = f"""Write for Genx Sportsbook, a sports prediction market publication in development.
+SYSTEM_PROMPT = f"""Write for Genx Sportsbook, a sports prediction market publication.
 Use a measured editorial voice and plain English. Explain how a particular event
 could affect prices and what would weaken that explanation. Distinguish observed
 facts from assumptions. Avoid hype, trading advice and claims of insider knowledge.
@@ -197,7 +197,7 @@ def build_html(data: dict) -> str:
     <nav>
       <a href="../index.html#latest">Latest</a>
       <a href="../news.html">Archive</a>
-      <span class="status">In development</span>
+      <a class="live-odds" href="https://odds.genx-sportsbook.com/">Live Odds ↗</a>
     </nav>
   </div>
 </header>
